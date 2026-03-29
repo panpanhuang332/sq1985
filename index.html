@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英文學術閱讀教材｜服務品質概念模型</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1008;
+  --paper: #fdf6e3;
+  --paper2: #f5ead0;
+  --accent: #b5451b;
+  --accent2: #2a6496;
+  --gold: #c9932a;
+  --muted: #7a6a55;
+  --highlight: #fff3cd;
+  --vocab-bg: #e8f4f8;
+  --vocab-border: #2a6496;
+  --shadow: 0 2px 12px rgba(26,16,8,0.10);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Source Serif 4', 'Noto Serif TC', Georgia, serif;
+  min-height: 100vh;
+}
+header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2.5rem 2rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content:'';
+  position:absolute; inset:0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 18px, rgba(255,255,255,.025) 18px, rgba(255,255,255,.025) 19px);
+}
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 4vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: .02em;
+  position: relative;
+  line-height: 1.25;
+}
+header h1 span { color: var(--gold); }
+header p.subtitle {
+  margin-top: .7rem;
+  font-size: .92rem;
+  opacity: .7;
+  font-style: italic;
+  position: relative;
+}
+.badge-row {
+  margin-top: 1.2rem;
+  display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center;
+  position: relative;
+}
+.badge {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 99px;
+  padding: .25rem .8rem;
+  font-size: .78rem;
+  letter-spacing: .04em;
+  color: var(--paper);
+  font-family: 'Noto Serif TC', serif;
+}
+.controls {
+  background: var(--paper2);
+  border-bottom: 2px solid var(--gold);
+  padding: .85rem 1.2rem;
+  display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: center;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.ctrl-btn {
+  padding: .42rem 1rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent);
+  background: white;
+  color: var(--accent);
+  font-family: 'Noto Serif TC', serif;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: all .18s;
+  font-weight: 600;
+}
+.ctrl-btn:hover, .ctrl-btn.active { background: var(--accent); color: white; }
+.ctrl-btn.blue { border-color: var(--accent2); color: var(--accent2); }
+.ctrl-btn.blue:hover, .ctrl-btn.blue.active { background: var(--accent2); color: white; }
+.ctrl-hint { font-size: .76rem; color: var(--muted); font-family: 'Noto Serif TC', serif; }
+.container { max-width: 860px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+.section-head {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+  border-left: 4px solid var(--accent);
+  padding-left: .85rem;
+  margin: 2.5rem 0 1.1rem;
+}
+.section-head.blue { color: var(--accent2); border-color: var(--accent2); }
+.para-block {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,.06);
+  margin-bottom: 1.2rem;
+}
+.sent-row {
+  padding: .75rem 1rem;
+  border-bottom: 1px solid rgba(0,0,0,.05);
+  background: white;
+  transition: background .15s;
+  cursor: pointer;
+}
+.sent-row:last-child { border-bottom: none; }
+.sent-row:hover { background: #fffdf5; }
+.en-text {
+  font-size: .96rem;
+  line-height: 1.78;
+  color: var(--ink);
+}
+.zh-text {
+  font-size: .87rem;
+  line-height: 1.7;
+  color: #4a3828;
+  font-family: 'Noto Serif TC', serif;
+  border-left: 3px solid var(--gold);
+  padding-left: .7rem;
+  margin-top: .3rem;
+  display: none;
+}
+.zh-text.visible { display: block; }
+.vocab-word {
+  background: linear-gradient(to bottom, transparent 58%, rgba(42,100,150,.28) 58%);
+  cursor: pointer;
+  border-radius: 2px;
+  padding: 0 1px;
+  transition: background .15s;
+  font-weight: 600;
+  color: var(--accent2);
+}
+.vocab-word:hover {
+  background: linear-gradient(to bottom, transparent 42%, rgba(42,100,150,.48) 42%);
+}
+.vocab-card {
+  display: none;
+  background: var(--vocab-bg);
+  border: 1px solid var(--vocab-border);
+  border-radius: 8px;
+  padding: .75rem 1rem;
+  margin: .4rem 0 .2rem .3rem;
+  font-family: 'Noto Serif TC', serif;
+  font-size: .84rem;
+  animation: fadeIn .18s ease;
+}
+.vocab-card.open { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; } }
+.vocab-header {
+  display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; margin-bottom: .45rem;
+}
+.vocab-word-big {
+  font-size: 1.18rem; font-weight: 700; color: var(--accent2);
+  font-family: 'Playfair Display', serif;
+}
+.vocab-phonetic { color: var(--muted); font-size: .87rem; font-style: italic; }
+.vocab-pos {
+  background: var(--accent2); color: white;
+  padding: .1rem .5rem; border-radius: 99px; font-size: .71rem; font-weight: 600;
+}
+.vocab-zh { font-size: .97rem; font-weight: 700; color: var(--ink); margin-bottom: .3rem; }
+.vocab-def { font-size: .81rem; color: #334; margin-bottom: .38rem; line-height: 1.55; }
+.vocab-example {
+  font-size: .81rem;
+  background: white;
+  border-left: 3px solid var(--gold);
+  padding: .28rem .6rem;
+  border-radius: 0 4px 4px 0;
+  color: #445; line-height: 1.55;
+}
+.vocab-example em { color: var(--accent2); font-style: normal; font-weight: 700; }
+.play-btn {
+  background: var(--accent2); color: white;
+  border: none; border-radius: 99px;
+  padding: .22rem .72rem; font-size: .74rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .3rem;
+  transition: background .15s; font-family: 'Noto Serif TC', serif;
+  vertical-align: middle;
+}
+.play-btn:hover { background: #1a4a70; }
+.play-btn svg { width: 11px; height: 11px; fill: white; flex-shrink:0; }
+.listen-btn {
+  background: transparent; color: var(--muted);
+  border: 1px solid currentColor; border-radius: 99px;
+  padding: .12rem .5rem; font-size: .68rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .25rem;
+  transition: all .15s; font-family: 'Noto Serif TC', serif;
+  margin-left: .4rem; vertical-align: middle;
+}
+.listen-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+.listen-btn svg { width: 9px; height: 9px; fill: currentColor; flex-shrink:0; }
+.vocab-index {
+  background: white;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 10px;
+  padding: 1.2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+}
+.vocab-index h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.08rem; color: var(--accent2);
+  margin-bottom: .85rem; border-bottom: 1px solid #ddd; padding-bottom: .45rem;
+}
+.vocab-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.vocab-chip {
+  padding: .2rem .65rem;
+  border: 1.5px solid var(--accent2);
+  border-radius: 99px;
+  font-size: .77rem;
+  cursor: pointer;
+  color: var(--accent2);
+  transition: all .15s;
+  font-family: 'Noto Serif TC', serif;
+}
+.vocab-chip:hover { background: var(--accent2); color: white; }
+.prop-box {
+  background: linear-gradient(135deg, #f9f3e8, #fefae6);
+  border: 1.5px solid var(--gold);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+  font-size: .9rem;
+  color: #3a2a10;
+  box-shadow: 0 2px 8px rgba(201,147,42,.12);
+  font-family: 'Noto Serif TC', serif;
+  line-height: 1.7;
+}
+.prop-box strong { color: var(--accent); display: block; margin-bottom: .3rem; font-family: 'Playfair Display', serif; font-size: 1rem; }
+.det-table {
+  width: 100%; border-collapse: collapse;
+  font-size: .82rem; margin: 1rem 0;
+  background: white; border-radius: 8px; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.det-table th {
+  background: var(--ink); color: var(--gold);
+  padding: .62rem .9rem; text-align: left;
+  font-family: 'Playfair Display', serif; font-size: .88rem;
+}
+.det-table td {
+  padding: .55rem .9rem; border-bottom: 1px solid #eee;
+  vertical-align: top; line-height: 1.55;
+  font-family: 'Noto Serif TC', serif;
+}
+.det-table tr:last-child td { border-bottom: none; }
+.det-table tr:nth-child(even) td { background: #fafaf5; }
+.det-name { font-weight: 700; color: var(--accent2); font-size: .87rem; font-family: 'Source Serif 4', serif; }
+.progress-bar { height: 3px; background: var(--paper2); position: sticky; top: 54px; z-index: 99; }
+.progress-fill { height: 100%; background: var(--gold); width: 0%; transition: width .1s; }
+footer {
+  text-align: center; padding: 1.5rem;
+  font-size: .77rem; color: var(--muted);
+  border-top: 1px solid var(--paper2);
+  font-family: 'Noto Serif TC', serif;
+}
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--paper2); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 99px; }
+@media (max-width: 580px) {
+  .controls { padding: .65rem; gap: .4rem; }
+  .ctrl-btn { padding: .36rem .7rem; font-size: .76rem; }
+  header { padding: 1.8rem 1rem 1.4rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>英文學術閱讀教材<br><span>A Conceptual Model of Service Quality</span></h1>
+  <p class="subtitle">Parasuraman, Zeithaml &amp; Berry · Journal of Marketing, Vol. 49 (1985)</p>
+  <div class="badge-row">
+    <span class="badge">📚 逐句中文翻譯</span>
+    <span class="badge">🔤 進階單字詞卡</span>
+    <span class="badge">🔊 美式發音朗讀</span>
+    <span class="badge">📖 國中程度友善</span>
+  </div>
+</header>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="controls">
+  <span class="ctrl-hint">翻譯顯示：</span>
+  <button class="ctrl-btn active" id="btn-all" onclick="showAll()">全部顯示</button>
+  <button class="ctrl-btn" id="btn-none" onclick="hideAll()">全部隱藏</button>
+  <button class="ctrl-btn blue active" id="btn-vocab" onclick="toggleVocab()">🔤 詞彙標示 ON</button>
+  <span class="ctrl-hint">│ 點藍字看單字卡 · 點句子切換翻譯</span>
+</div>
+
+<div class="container">
+
+<div class="vocab-index">
+  <h3>📖 本文進階詞彙總覽 — 點擊任一詞彙，頁面自動跳至首次出現處</h3>
+  <div class="vocab-chips" id="vocab-chips"></div>
+</div>
+
+<div class="section-head">摘要 · Abstract</div>
+<div class="para-block" id="abstract"></div>
+
+<div class="section-head">一、現有服務品質知識 · Existing Knowledge about Service Quality</div>
+<div class="para-block" id="s1"></div>
+
+<div class="section-head blue">服務的三大特性 · Three Characteristics of Services</div>
+<div class="para-block" id="s2"></div>
+
+<div class="section-head">服務品質的三大主題 · Three Underlying Themes</div>
+<div class="para-block" id="s3"></div>
+
+<div class="section-head blue">二、探索性調查 · Exploratory Investigation</div>
+<div class="para-block" id="s4"></div>
+
+<div class="section-head">執行訪談：四大差距（GAPs） · The Four Gaps</div>
+<div class="para-block" id="s5"></div>
+
+<div class="prop-box">
+  <strong>📌 差距模型核心公式 · The Gap Model</strong>
+  GAP 1：消費者期望 vs. 管理者認知｜GAP 2：管理者認知 vs. 服務規格<br>
+  GAP 3：服務規格 vs. 實際遞送｜GAP 4：服務遞送 vs. 對外溝通<br>
+  <strong style="margin-top:.5rem">GAP 5（消費者感知品質）= f（GAP 1, GAP 2, GAP 3, GAP 4）</strong>
+</div>
+
+<div class="section-head">焦點座談發現 · Focus Group Findings</div>
+<div class="para-block" id="s6"></div>
+
+<div class="section-head blue">三、服務品質模型 · A Service Quality Model</div>
+<div class="para-block" id="s7"></div>
+
+<div class="section-head">四、服務品質的十大決定因素 · 10 Determinants of Service Quality</div>
+<table class="det-table">
+<thead><tr><th>#</th><th>決定因素</th><th>英文說明</th><th>中文說明</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="det-name">Reliability<br>可靠性</td><td>Consistency of performance; doing it right the first time; honoring promises.</td><td>服務表現一致，第一次就做對，並信守承諾。</td></tr>
+<tr><td>2</td><td class="det-name">Responsiveness<br>回應性</td><td>Willingness of employees to provide timely service.</td><td>員工願意及時提供服務的態度。</td></tr>
+<tr><td>3</td><td class="det-name">Competence<br>專業能力</td><td>Possession of required skills and knowledge to perform the service.</td><td>具備執行服務所需的技能與知識。</td></tr>
+<tr><td>4</td><td class="det-name">Access<br>可及性</td><td>Approachability and ease of contact; convenient hours, location, short waits.</td><td>易於聯絡，包括便利的地點、時間與短暫等候。</td></tr>
+<tr><td>5</td><td class="det-name">Courtesy<br>禮貌</td><td>Politeness, respect, and friendliness of contact personnel.</td><td>接觸人員的有禮、尊重與親切。</td></tr>
+<tr><td>6</td><td class="det-name">Communication<br>溝通</td><td>Keeping customers informed in language they understand; listening to them.</td><td>用顧客能懂的語言告知並傾聽他們。</td></tr>
+<tr><td>7</td><td class="det-name">Credibility<br>可信度</td><td>Trustworthiness, honesty, and having the customer's best interests at heart.</td><td>誠信可信，以顧客最大利益為優先。</td></tr>
+<tr><td>8</td><td class="det-name">Security<br>安全感</td><td>Freedom from danger, risk, or doubt—physical, financial, and confidential.</td><td>免於危險與疑慮，含人身、財務及隱私安全。</td></tr>
+<tr><td>9</td><td class="det-name">Understanding the Customer<br>了解顧客</td><td>Effort to understand customer needs; individualized attention.</td><td>努力了解顧客需求並提供個別化關注。</td></tr>
+<tr><td>10</td><td class="det-name">Tangibles<br>有形證據</td><td>Physical evidence: facilities, personnel appearance, equipment, representations.</td><td>服務的有形呈現：設施、人員外觀、設備等。</td></tr>
+</tbody>
+</table>
+
+<div class="section-head blue">五、未來研究方向 · Directions for Future Research</div>
+<div class="para-block" id="s8"></div>
+
+</div>
+
+<footer>本教材改編自 Parasuraman, Zeithaml &amp; Berry (1985) · <em>Journal of Marketing</em>, Vol. 49, pp. 41–50 · 教育用途製作</footer>
+
+<template id="vocab-tpl">
+  <div class="vocab-card">
+    <div class="vocab-header">
+      <span class="vocab-word-big"></span>
+      <span class="vocab-phonetic"></span>
+      <span class="vocab-pos"></span>
+      <button class="play-btn" onclick="speakWord(this)">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> 播放發音
+      </button>
+    </div>
+    <div class="vocab-zh"></div>
+    <div class="vocab-def"></div>
+    <div class="vocab-example"></div>
+  </div>
+</template>
+
+<script>
+const VOCAB = {
+  "attainment":       { zh:"（目標的）達成、獲得", pos:"n.", phonetic:"/əˈteɪn.mənt/", def:"The successful achievement of something after much effort.", ex:"The <em>attainment</em> of high quality requires dedication from everyone." },
+  "pivotal":          { zh:"關鍵的、最重要的", pos:"adj.", phonetic:"/ˈpɪv.ə.t̬əl/", def:"Of great importance; essential to a plan or system.", ex:"Trust is a <em>pivotal</em> factor in customer service relationships." },
+  "tangible":         { zh:"有形的、可觸摸的", pos:"adj.", phonetic:"/ˈtæn.dʒɪ.bəl/", def:"Clear and definite; able to be touched or seen.", ex:"A handshake is a <em>tangible</em> sign of agreement between people." },
+  "rectify":          { zh:"改正、矯正（錯誤）", pos:"v.", phonetic:"/ˈrek.tɪ.faɪ/", def:"To put right something that is wrong.", ex:"The company promised to <em>rectify</em> the billing error immediately." },
+  "exploratory":      { zh:"探索性的、試探性的", pos:"adj.", phonetic:"/ɪkˈsplɔːr.ə.tɔːr.i/", def:"Done to find out more about something new.", ex:"They conducted an <em>exploratory</em> survey before the main study." },
+  "elusive":          { zh:"難以定義的、難以捉摸的", pos:"adj.", phonetic:"/ɪˈluː.sɪv/", def:"Difficult to find, define, or describe clearly.", ex:"The perfect definition of happiness remains <em>elusive</em> for philosophers." },
+  "indistinct":       { zh:"不清楚的、模糊的", pos:"adj.", phonetic:"/ˌɪn.dɪˈstɪŋkt/", def:"Not clear or easy to recognize.", ex:"The photo was too <em>indistinct</em> to identify anyone in it." },
+  "articulate":       { zh:"清晰地表達", pos:"v.", phonetic:"/ɑːrˈtɪk.jə.leɪt/", def:"To express something clearly and effectively in words.", ex:"She struggled to <em>articulate</em> exactly why the service felt poor." },
+  "explication":      { zh:"詳細說明、解釋", pos:"n.", phonetic:"/ˌeks.plɪˈkeɪ.ʃən/", def:"A detailed explanation of a complex idea or text.", ex:"The professor gave a careful <em>explication</em> of the economic theory." },
+  "unequivocal":      { zh:"明確的、無疑問的", pos:"adj.", phonetic:"/ˌʌn.ɪˈkwɪv.ə.kəl/", def:"Leaving no doubt; totally clear.", ex:"The manager gave an <em>unequivocal</em> answer: no exceptions to the rule." },
+  "strategic":        { zh:"策略性的", pos:"adj.", phonetic:"/strəˈtiː.dʒɪk/", def:"Carefully planned to achieve a long-term goal.", ex:"They made a <em>strategic</em> decision to focus on customer loyalty." },
+  "intangibility":    { zh:"無形性（服務的特性）", pos:"n.", phonetic:"/ɪnˌtæn.dʒɪˈbɪl.ɪ.ti/", def:"The quality of being impossible to touch or physically measure.", ex:"The <em>intangibility</em> of education makes it hard to evaluate its value." },
+  "heterogeneity":    { zh:"異質性、多樣性", pos:"n.", phonetic:"/ˌhet.ər.oʊ.dʒɪˈniː.ɪ.ti/", def:"The state of being composed of very different elements.", ex:"The <em>heterogeneity</em> of a large team can be a strength or a challenge." },
+  "inseparability":   { zh:"不可分割性", pos:"n.", phonetic:"/ɪnˌsep.ər.əˈbɪl.ɪ.ti/", def:"The quality of not being able to be separated.", ex:"The <em>inseparability</em> of a live concert makes every show unique." },
+  "inventory":        { zh:"庫存；存貨清單", pos:"n.", phonetic:"/ˈɪn.vən.tɔːr.i/", def:"A complete list of goods or materials that are available.", ex:"The store counts its <em>inventory</em> at the end of every month." },
+  "perceive":         { zh:"感知、察覺到", pos:"v.", phonetic:"/pərˈsiːv/", def:"To notice or become aware of something through the senses.", ex:"Customers <em>perceive</em> quality based on both facts and feelings." },
+  "disconfirmation":  { zh:"期望落差；不確認", pos:"n.", phonetic:"/ˌdɪs.kɒn.fɜːˈmeɪ.ʃən/", def:"The experience when a product or service does not match prior expectations.", ex:"Customer <em>disconfirmation</em> occurs when reality falls short of promises." },
+  "paradigm":         { zh:"典範、模式", pos:"n.", phonetic:"/ˈpær.ə.daɪm/", def:"A typical example or pattern; a model of how something works.", ex:"The smartphone created a new <em>paradigm</em> for personal communication." },
+  "perceptions":      { zh:"感知、看法", pos:"n.", phonetic:"/pərˈsep.ʃənz/", def:"Ways of seeing, understanding, or interpreting something.", ex:"Consumer <em>perceptions</em> of a brand directly affect purchasing decisions." },
+  "specifications":   { zh:"規格、規範", pos:"n.", phonetic:"/ˌspes.ɪ.fɪˈkeɪ.ʃənz/", def:"Detailed descriptions of the design or technical requirements for something.", ex:"The product was built according to strict safety <em>specifications</em>." },
+  "congruent":        { zh:"一致的、相符的", pos:"adj.", phonetic:"/ˈkɑːŋ.ɡru.ənt/", def:"In agreement or harmony with something else.", ex:"His leadership style was <em>congruent</em> with the company's values." },
+  "discrepancy":      { zh:"差異、落差", pos:"n.", phonetic:"/dɪˈskrep.ən.si/", def:"A difference between two things that should be the same.", ex:"There was a large <em>discrepancy</em> between the menu price and the bill." },
+  "proposition":      { zh:"命題、論點", pos:"n.", phonetic:"/ˌprɒp.əˈzɪʃ.ən/", def:"A statement that is put forward as a theory or fact.", ex:"The research tested the <em>proposition</em> that satisfaction leads to loyalty." },
+  "adherence":        { zh:"遵守、堅守", pos:"n.", phonetic:"/ədˈhɪr.əns/", def:"The fact of behaving according to a rule, belief, or agreement.", ex:"Strict <em>adherence</em> to food safety rules is required in restaurants." },
+  "credence":         { zh:"信念屬性；可信度", pos:"n.", phonetic:"/ˈkriː.dəns/", def:"Belief that something is true or trustworthy.", ex:"We should give <em>credence</em> to research backed by strong evidence." },
+  "determinants":     { zh:"決定因素", pos:"n.", phonetic:"/dɪˈtɜːr.mɪ.nənts/", def:"Factors that cause or decide the nature of something.", ex:"Price and quality are key <em>determinants</em> of what shoppers buy." },
+  "continuum":        { zh:"連續體；連續範圍", pos:"n.", phonetic:"/kənˈtɪn.ju.əm/", def:"A continuous sequence in which elements pass into one another.", ex:"Language ability exists on a <em>continuum</em> from beginner to expert." },
+  "empirical":        { zh:"實證的、根據經驗的", pos:"adj.", phonetic:"/ɪmˈpɪr.ɪ.kəl/", def:"Based on direct observation or experiment rather than just theory.", ex:"The doctor looked for <em>empirical</em> evidence before recommending the treatment." },
+  "segmenting":       { zh:"（市場）區隔；細分", pos:"v.", phonetic:"/ˈseɡ.ment.ɪŋ/", def:"Dividing a larger group into smaller, distinct sections.", ex:"Marketers are <em>segmenting</em> customers by age, income, and lifestyle." },
+  "qualitative":      { zh:"質性的（強調描述非數字）", pos:"adj.", phonetic:"/ˈkwɒl.ɪ.tə.tɪv/", def:"Relating to the nature or quality of something, not just its quantity.", ex:"She preferred <em>qualitative</em> interviews over surveys to understand feelings." },
+  "conceptual":       { zh:"概念性的", pos:"adj.", phonetic:"/kənˈsep.tʃu.əl/", def:"Relating to or based on ideas and concepts.", ex:"The team created a <em>conceptual</em> map before designing the product." },
+  "implications":     { zh:"影響、含義", pos:"n.", phonetic:"/ˌɪm.plɪˈkeɪ.ʃənz/", def:"Things that are suggested or caused as a result of something else.", ex:"The study has major <em>implications</em> for how schools teach reading." },
+  "fluctuations":     { zh:"波動、起伏變化", pos:"n.", phonetic:"/ˌflʌk.tʃuˈeɪ.ʃənz/", def:"Irregular changes in level, amount, or degree.", ex:"Weather <em>fluctuations</em> in spring make it hard to plan outdoor events." },
+};
+
+const SECTIONS = {
+  abstract: [
+    { en:"The attainment of quality in products and services has become a pivotal concern of the 1980s.", zh:"在1980年代，提升產品與服務品質已成為最核心的關切議題。" },
+    { en:"While quality in tangible goods has been described and measured by marketers, quality in services is largely undefined and unresearched.", zh:"雖然行銷學者已對有形商品的品質進行描述與衡量，服務業的品質卻在很大程度上仍未被定義或研究。" },
+    { en:"The authors attempt to rectify this situation by reporting the insights obtained in an extensive exploratory investigation of quality in four service businesses and by developing a model of service quality.", zh:"作者試圖透過報告對四個服務業廣泛探索性調查的見解，並藉此建立一套服務品質模型，以改善此缺口。" },
+    { en:"Propositions and recommendations to stimulate future research about service quality are offered.", zh:"文末提供了若干命題與建議，以期激發未來更多關於服務品質的研究。" },
+  ],
+  s1: [
+    { en:"Efforts in defining and measuring quality have come largely from the goods sector.", zh:"過去定義與衡量品質的努力，大多來自有形商品領域。" },
+    { en:"According to the prevailing Japanese philosophy, quality is 'zero defects—doing it right the first time.'", zh:"根據當時日本盛行的哲學，品質就是「零缺陷——第一次就做對」。" },
+    { en:"Crosby defines quality as 'conformance to requirements.'", zh:"Crosby 將品質定義為「符合要求」。" },
+    { en:"Garvin measures quality by counting the incidence of 'internal' failures (those observed before a product leaves the factory) and 'external' failures (those incurred in the field after a unit has been installed).", zh:"Garvin 以「內部失誤」（出廠前）與「外部失誤」（送達顧客後）的次數來衡量品質。" },
+    { en:"Knowledge about goods quality, however, is insufficient to understand service quality.", zh:"然而，有關商品品質的知識，並不足以理解服務品質。" },
+    { en:"Three well-documented characteristics of services—intangibility, heterogeneity, and inseparability—must be acknowledged for a full understanding of service quality.", zh:"要全面理解服務品質，必須承認服務三個有充分文獻記載的特性——無形性、異質性與不可分割性。" },
+  ],
+  s2: [
+    { en:"First, most services are intangible.", zh:"首先，大多數服務是無形的。" },
+    { en:"Because they are performances rather than objects, precise manufacturing specifications concerning uniform quality can rarely be set.", zh:"由於服務是一種行為表現而非具體物品，很難訂定關於統一品質的精確製造規格。" },
+    { en:"Most services cannot be counted, measured, inventoried, tested, and verified in advance of sale to assure quality.", zh:"大多數服務無法在銷售前進行計算、測量、存貨管理、測試或驗證以確保品質。" },
+    { en:"Second, services, especially those with a high labor content, are heterogeneous: their performance often varies from producer to producer, from customer to customer, and from day to day.", zh:"其次，服務（尤其勞力密集的服務）具有異質性：表現往往因服務提供者、顧客，甚至每天的情況不同而有所差異。" },
+    { en:"Third, production and consumption of many services are inseparable.", zh:"第三，許多服務的生產與消費是不可分割的。" },
+    { en:"As a consequence, quality in services is not engineered at the manufacturing plant, then delivered intact to the consumer.", zh:"因此，服務品質並非在工廠製造完成後才完整地交付給消費者。" },
+    { en:"In labor intensive services, quality occurs during service delivery, usually in an interaction between the client and the contact person from the service firm.", zh:"在勞力密集的服務中，品質是在服務遞送過程中產生的，通常發生在顧客與服務人員的互動裡。" },
+  ],
+  s3: [
+    { en:"Service quality is more difficult for the consumer to evaluate than goods quality.", zh:"消費者評估服務品質，比評估商品品質更加困難。" },
+    { en:"Service quality perceptions result from a comparison of consumer expectations with actual service performance.", zh:"服務品質的感知，來自於消費者對期望與實際服務表現的比較。" },
+    { en:"Quality evaluations are not made solely on the outcome of a service; they also involve evaluations of the process of service delivery.", zh:"品質評估不僅僅針對服務的最終結果，也包含對服務遞送過程的評估。" },
+    { en:"When purchasing goods, the consumer employs many tangible cues to judge quality: style, hardness, color, label, feel, package, fit.", zh:"購買商品時，消費者會利用許多有形線索來判斷品質，例如：外觀、硬度、顏色、標籤、觸感、包裝及合身程度。" },
+    { en:"When purchasing services, fewer tangible cues exist.", zh:"而購買服務時，可依賴的有形線索相對較少。" },
+    { en:"In the absence of tangible evidence on which to evaluate quality, consumers must depend on other cues.", zh:"在缺乏有形評估依據的情況下，消費者必須依靠其他線索來判斷品質。" },
+    { en:"Researchers and managers of service firms concur that service quality involves a comparison of expectations with performance.", zh:"服務業的研究者與管理者一致同意：服務品質涉及對期望與實際表現的比較。" },
+  ],
+  s4: [
+    { en:"Because the literature on service quality is not yet rich enough to provide a sound conceptual foundation, an exploratory qualitative study was undertaken to investigate the concept of service quality.", zh:"由於服務品質的相關文獻尚不夠豐富，無法提供紮實的概念基礎，因此研究者進行了一項探索性質性研究。" },
+    { en:"In-depth interviews of executives in four nationally recognized service firms and a set of focus group interviews of consumers were conducted.", zh:"研究者對四家全國知名服務公司的主管進行深度訪談，並對消費者進行焦點座談訪問。" },
+    { en:"Four service categories were chosen for investigation: retail banking, credit card, securities brokerage, and product repair and maintenance.", zh:"四個服務類別被選入研究：零售銀行、信用卡、證券經紀，以及產品維修保養。" },
+    { en:"A total of 12 focus group interviews was conducted, three for each of the four selected services.", zh:"共進行了12場焦點座談訪問，每個服務類別各三場。" },
+    { en:"Respondents were screened to ensure that they were current or recent users of the service in question.", zh:"受訪者經過篩選，以確保他們是該服務的現有或近期使用者。" },
+    { en:"To maintain homogeneity and assure maximum participation, respondents were assigned to groups based on age and sex.", zh:"為維持群體同質性並確保最大程度的參與，受訪者依年齡與性別分組。" },
+  ],
+  s5: [
+    { en:"Perhaps the most important insight obtained from analyzing the executive responses is: a set of key discrepancies or gaps exists regarding executive perceptions of service quality and the tasks associated with service delivery to consumers.", zh:"分析主管訪談回應所獲最重要的洞見是：在主管對服務品質的認知，以及服務遞送相關任務之間，存在一組關鍵的「差距」（Gaps）。" },
+    { en:"GAP 1 (Consumer expectation–management perception gap): Service firm executives may not always understand what features connote high quality to consumers in advance, what features a service must have in order to meet consumer needs, and what levels of performance on those features are needed to deliver high quality service.", zh:"差距一：服務公司主管不一定能事先了解哪些特質代表高品質、服務需具備哪些特點才能滿足消費者需求，以及需要達到什麼表現水準才算高品質服務。" },
+    { en:"GAP 2 (Management perception–service quality specification gap): A variety of factors—resource constraints, market conditions, and/or management indifference—may result in a discrepancy between management perceptions of consumer expectations and the actual specifications established for a service.", zh:"差距二：資源限制、市場條件與管理者的漠視等因素，可能造成管理者認知與實際服務規格之間的落差。" },
+    { en:"GAP 3 (Service quality specifications–service delivery gap): Even when guidelines exist for performing services well, high quality service performance may not be a certainty because employee performance cannot always be standardized.", zh:"差距三：即使存在執行服務的準則，因為員工表現無法完全標準化，高品質服務也不能保證一定實現。" },
+    { en:"GAP 4 (Service delivery–external communications gap): Media advertising and other communications by a firm can affect consumer expectations; promising more than can be delivered will raise initial expectations but lower perceptions of quality when the promises are not fulfilled.", zh:"差距四：廣告等傳播活動會影響消費者期望；若承諾超出實際能提供的，會提高初始期望，但當承諾未能兌現時，將降低品質感知。" },
+  ],
+  s6: [
+    { en:"The focus groups unambiguously supported the notion that the key to ensuring good service quality is meeting or exceeding what consumers expect from the service.", zh:"焦點座談清楚地支持了這一觀念：確保良好服務品質的關鍵，在於符合甚至超越消費者對服務的期望。" },
+    { en:"One female participant described a situation when a repairman not only fixed her broken appliance but also explained what had gone wrong and how she could fix it herself if a similar problem occurred in the future.", zh:"一位女性受訪者描述：維修人員不僅修好她的壞掉家電，還解釋了故障原因，並教她未來遇到類似問題時如何自行修復。" },
+    { en:"She rated the quality of this service excellent because it exceeded her expectations.", zh:"她給予這次服務極高的評價，因為它超出了她的預期。" },
+    { en:"It appears that judgments of high and low service quality depend on how consumers perceive the actual service performance in the context of what they expected.", zh:"可見，對服務品質高低的判斷，取決於消費者如何在其期望的脈絡下感知實際服務表現。" },
+    { en:"Proposition 5: The quality that a consumer perceives in a service is a function of the magnitude and direction of the gap between expected service and perceived service.", zh:"命題五：消費者對服務品質的感知，是「期望服務」與「感知服務」之間差距的大小與方向的函數。" },
+  ],
+  s7: [
+    { en:"Service quality as perceived by a consumer depends on the size and direction of GAP 5 which, in turn, depends on the nature of the gaps associated with the design, marketing, and delivery of services.", zh:"消費者感知的服務品質取決於差距五的大小與方向，而差距五又取決於服務設計、行銷及遞送相關的各項差距性質。" },
+    { en:"Proposition 6: GAP 5 = f(GAP 1, GAP 2, GAP 3, GAP 4)", zh:"命題六：差距五（消費者感知品質）= f（差距一、差距二、差距三、差距四）" },
+    { en:"The focus groups revealed that, regardless of the type of service, consumers used basically similar criteria in evaluating service quality.", zh:"焦點座談揭示，無論服務類型為何，消費者在評估服務品質時基本上使用相似的標準。" },
+    { en:"These criteria seem to fall into 10 key categories which are labeled 'service quality determinants.'", zh:"這些標準似乎可歸納為10個關鍵類別，稱之為「服務品質決定因素」。" },
+    { en:"Perceived service quality is the result of the consumer's comparison of expected service with perceived service.", zh:"感知服務品質，是消費者比較「期望服務」與「感知服務」後得出的結果。" },
+    { en:"Proposition 8: When ES > PS, perceived quality is less than satisfactory and will tend toward totally unacceptable quality; when ES = PS, perceived quality is satisfactory; when ES < PS, perceived quality is more than satisfactory and will tend toward ideal quality.", zh:"命題八：當期望服務＞感知服務時，品質感知不令人滿意；當兩者相等時，品質感知令人滿意；當期望服務＜感知服務時，品質感知超出預期，趨向理想品質。" },
+  ],
+  s8: [
+    { en:"First, there is a need and an opportunity to develop a standard instrument to measure consumers' service quality perceptions.", zh:"首先，有必要且有機會開發一套標準化工具，以衡量消費者的服務品質感知。" },
+    { en:"Second, a key challenge for researchers is to devise methods to measure these gaps accurately.", zh:"其次，研究者面臨的一項關鍵挑戰，是設計能夠準確衡量各項差距的方法。" },
+    { en:"Third, research is needed to examine the nature of the association between service quality as perceived by consumers and its determinants.", zh:"第三，需要研究探討消費者感知服務品質與其決定因素之間的關聯性質。" },
+    { en:"Fourth, the usefulness of segmenting consumers on the basis of their service quality expectations is worth exploring.", zh:"第四，依據消費者的服務品質期望進行市場區隔，其實用性值得進一步探索。" },
+    { en:"Fifth, research focusing on the relative impact of word-of-mouth communications, personal needs, and past experience on consumers' service expectations will have useful managerial implications.", zh:"第五，針對口碑傳播、個人需求與過去經驗對消費者服務期望之相對影響的研究，將具有重要實務管理意義。" },
+  ],
+};
+
+let vocabOn = true;
+let allVisible = true;
+
+function speakWord(btn) {
+  const word = btn.closest('.vocab-card').querySelector('.vocab-word-big').textContent.trim();
+  utterThis(word);
+}
+function utterThis(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.82;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+function wrapVocab(text) {
+  if (!vocabOn) return text;
+  let result = text;
+  const sorted = Object.keys(VOCAB).sort((a,b) => b.length - a.length);
+  sorted.forEach(word => {
+    const upper = word.charAt(0).toUpperCase() + word.slice(1);
+    const re = new RegExp(`\\b(${word}s?|${upper}s?|${word.toUpperCase()})\\b`, 'g');
+    result = result.replace(re, match => {
+      const key = match.toLowerCase().replace(/s$/, '');
+      const realKey = VOCAB[key] ? key : (VOCAB[match.toLowerCase()] ? match.toLowerCase() : null);
+      if (realKey) return `<span class="vocab-word" data-word="${realKey}" onclick="toggleCard(this)">${match}</span>`;
+      return match;
+    });
+  });
+  return result;
+}
+
+function toggleCard(el) {
+  const key = el.dataset.word;
+  const info = VOCAB[key];
+  if (!info) return;
+  // remove any open sibling card first
+  const next = el.nextElementSibling;
+  if (next && next.classList.contains('vocab-card')) {
+    next.classList.toggle('open');
+    return;
+  }
+  const tpl = document.getElementById('vocab-tpl').content.cloneNode(true);
+  const card = tpl.querySelector('.vocab-card');
+  card.querySelector('.vocab-word-big').textContent = key;
+  card.querySelector('.vocab-phonetic').textContent = info.phonetic;
+  card.querySelector('.vocab-pos').textContent = info.pos;
+  card.querySelector('.vocab-zh').textContent = info.zh;
+  card.querySelector('.vocab-def').textContent = info.def;
+  card.querySelector('.vocab-example').innerHTML = `✏️ 例句：${info.ex}`;
+  card.classList.add('open');
+  el.parentNode.insertBefore(card, el.nextSibling);
+}
+
+function renderSection(id, data) {
+  const wrap = document.getElementById(id);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  data.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'sent-row';
+
+    const en = document.createElement('div');
+    en.className = 'en-text';
+    en.innerHTML = wrapVocab(item.en);
+
+    // listen button
+    const lb = document.createElement('button');
+    lb.className = 'listen-btn';
+    lb.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> 朗讀`;
+    lb.title = '美式發音朗讀';
+    lb.addEventListener('click', e => { e.stopPropagation(); utterThis(item.en); });
+    en.appendChild(document.createTextNode(' '));
+    en.appendChild(lb);
+
+    const zh = document.createElement('div');
+    zh.className = 'zh-text';
+    zh.textContent = item.zh;
+    if (allVisible) zh.classList.add('visible');
+
+    row.appendChild(en);
+    row.appendChild(zh);
+    row.addEventListener('click', e => {
+      if (e.target.closest('.vocab-word') || e.target.closest('.vocab-card') || e.target.closest('.listen-btn')) return;
+      zh.classList.toggle('visible');
+    });
+    wrap.appendChild(row);
+  });
+}
+
+function renderAll() {
+  Object.keys(SECTIONS).forEach(id => renderSection(id, SECTIONS[id]));
+}
+
+function showAll() {
+  allVisible = true;
+  document.querySelectorAll('.zh-text').forEach(el => el.classList.add('visible'));
+  document.getElementById('btn-all').classList.add('active');
+  document.getElementById('btn-none').classList.remove('active');
+}
+function hideAll() {
+  allVisible = false;
+  document.querySelectorAll('.zh-text').forEach(el => el.classList.remove('visible'));
+  document.getElementById('btn-none').classList.add('active');
+  document.getElementById('btn-all').classList.remove('active');
+}
+function toggleVocab() {
+  vocabOn = !vocabOn;
+  const btn = document.getElementById('btn-vocab');
+  btn.textContent = `🔤 詞彙標示 ${vocabOn ? 'ON' : 'OFF'}`;
+  btn.classList.toggle('active', vocabOn);
+  const wasAll = allVisible;
+  renderAll();
+  if (wasAll) showAll(); else hideAll();
+}
+
+function buildChips() {
+  const wrap = document.getElementById('vocab-chips');
+  Object.keys(VOCAB).sort().forEach(word => {
+    const chip = document.createElement('span');
+    chip.className = 'vocab-chip';
+    chip.textContent = word;
+    chip.addEventListener('click', () => {
+      const found = document.querySelector(`.vocab-word[data-word="${word}"]`);
+      if (found) {
+        found.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => found.click(), 400);
+      }
+    });
+    wrap.appendChild(chip);
+  });
+}
+
+window.addEventListener('scroll', () => {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = Math.min(100, (window.scrollY / h) * 100) + '%';
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  buildChips();
+  showAll();
+});
+</script>
+</body>
+</html>
